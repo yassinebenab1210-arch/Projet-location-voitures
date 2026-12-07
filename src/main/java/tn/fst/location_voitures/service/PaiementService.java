@@ -6,9 +6,11 @@ import tn.fst.location_voitures.entity.Contrat;
 import tn.fst.location_voitures.entity.Paiement;
 import tn.fst.location_voitures.exception.BusinessException;
 import tn.fst.location_voitures.exception.ResourceNotFoundException;
+import tn.fst.location_voitures.repository.ContratRepository;
 import tn.fst.location_voitures.repository.PaiementRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -21,6 +23,7 @@ public class PaiementService {
 
     private final PaiementRepository paiementRepository;
     private final ContratService contratService;
+    private final ContratRepository contratRepository;
 
     public List<Paiement> findAll() {
         return paiementRepository.findAll();
@@ -36,8 +39,10 @@ public class PaiementService {
         return paiementRepository.findByContratId(contratId);
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Paiement ajouter(PaiementRequest request) {
+        // deux paiements simultanés du même contrat passent l'un après l'autre
+        contratRepository.verrouiller(request.getContratId());
         Contrat contrat = contratService.findById(request.getContratId());
 
         BigDecimal dejaPaye = paiementRepository.sommePaiementsParContrat(contrat.getId());

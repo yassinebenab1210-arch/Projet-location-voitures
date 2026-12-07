@@ -12,8 +12,10 @@ import tn.fst.location_voitures.exception.BusinessException;
 import tn.fst.location_voitures.exception.ResourceNotFoundException;
 import tn.fst.location_voitures.repository.ContratRepository;
 import tn.fst.location_voitures.repository.ReservationRepository;
+import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -26,6 +28,7 @@ public class ContratService {
 
     private final ContratRepository contratRepository;
     private final ReservationRepository reservationRepository;
+    private final EntityManager entityManager;
 
     public List<Contrat> findAll() {
         return contratRepository.findAll();
@@ -40,11 +43,15 @@ public class ContratService {
         return contratRepository.findByStatut(statut);
     }
 
+    public List<Contrat> findByStatutEtClient(StatutContrat statut, Long clientId) {
+        return contratRepository.findByStatutAndReservationClientId(statut, clientId);
+    }
+
     public List<Contrat> findByClient(Long clientId) {
         return contratRepository.findByReservationClientId(clientId);
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Contrat creer(ContratRequest request) {
         Reservation reservation = reservationRepository.findById(request.getReservationId())
                 .orElseThrow(() -> new ResourceNotFoundException(
@@ -57,9 +64,18 @@ public class ContratService {
             throw new BusinessException("Un contrat existe déjà pour cette réservation");
         }
 
+        // verrou + relecture : le statut du véhicule doit être à jour
         Vehicule vehicule = reservation.getVehicule();
+        reservationRepository.verrouillerVehicule(vehicule.getId());
+        entityManager.refresh(vehicule);
         if (vehicule.getStatut() == StatutVehicule.LOUE) {
             throw new BusinessException("Le véhicule est déjà loué");
+        }
+        if (vehicule.getStatut() == StatutVehicule.EN_MAINTENANCE) {
+            throw new BusinessException("Le véhicule est en maintenance");
+        }
+        if (reservation.getClient().getDateExpirationPermis().isBefore(reservation.getDateFin())) {
+            throw new BusinessException("Le permis du client expire avant la fin de la location");
         }
 
         Contrat contrat = Contrat.builder()
@@ -92,6 +108,7 @@ public class ContratService {
 
         contrat.setKilometrageRetour(request.getKilometrageRetour());
         contrat.setStatut(StatutContrat.TERMINE);
+        contrat.getReservation().setStatut(StatutReservation.TERMINEE);
 
         Vehicule vehicule = contrat.getReservation().getVehicule();
         vehicule.setKilometrage(request.getKilometrageRetour());

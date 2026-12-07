@@ -34,6 +34,9 @@ public class CategorieService {
 
     public Categorie update(Long id, Categorie data) {
         Categorie categorie = findById(id);
+        if (categorieRepository.existsByLibelleIgnoreCaseAndIdNot(data.getLibelle(), id)) {
+            throw new BusinessException("Cette catégorie existe déjà");
+        }
         categorie.setLibelle(data.getLibelle());
         categorie.setDescription(data.getDescription());
         categorie.setPrixParJour(data.getPrixParJour());
