@@ -27,6 +27,9 @@ public class ContratController {
     @GetMapping
     public List<Contrat> findAll(@RequestParam(required = false) StatutContrat statut,
                                  @RequestParam(required = false) Long clientId) {
+        if (statut != null && clientId != null) {
+            return contratService.findByStatutEtClient(statut, clientId);
+        }
         if (statut != null) {
             return contratService.findByStatut(statut);
         }

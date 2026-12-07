@@ -2,6 +2,7 @@ package tn.fst.location_voitures.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import tn.fst.location_voitures.dto.ReservationRequest;
 import tn.fst.location_voitures.entity.Client;
@@ -46,10 +47,11 @@ public class ReservationService {
         return reservationRepository.findVehiculesDisponibles(debut, fin);
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Reservation creer(ReservationRequest request) {
+        verifierPasDansLePasse(request.getDateDebut());
         Client client = chercherClient(request.getClientId());
-        Vehicule vehicule = chercherVehicule(request.getVehiculeId());
+        Vehicule vehicule = verrouillerVehicule(request.getVehiculeId());
         verifierRegles(client, vehicule, request.getDateDebut(), request.getDateFin(), null);
 
         // statut EN_ATTENTE et date de réservation : valeurs par défaut de l'entité
@@ -61,7 +63,7 @@ public class ReservationService {
         return reservationRepository.save(reservation);
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Reservation modifier(Long id, ReservationRequest request) {
         Reservation reservation = findById(id);
         verifierSansContrat(reservation, "modifier");
@@ -70,8 +72,12 @@ public class ReservationService {
             throw new BusinessException("Une réservation annulée ou terminée ne peut pas être modifiée");
         }
 
+        // une location déjà commencée garde sa date de début
+        if (!request.getDateDebut().equals(reservation.getDateDebut())) {
+            verifierPasDansLePasse(request.getDateDebut());
+        }
         Client client = chercherClient(request.getClientId());
-        Vehicule vehicule = chercherVehicule(request.getVehiculeId());
+        Vehicule vehicule = verrouillerVehicule(request.getVehiculeId());
         verifierRegles(client, vehicule, request.getDateDebut(), request.getDateFin(), id);
 
         reservation.setClient(client);
@@ -81,14 +87,15 @@ public class ReservationService {
         return reservationRepository.save(reservation);
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Reservation confirmer(Long id) {
         Reservation reservation = findById(id);
         if (reservation.getStatut() != StatutReservation.EN_ATTENTE) {
             throw new BusinessException("Seule une réservation en attente peut être confirmée");
         }
         // la situation a pu changer depuis la création (maintenance, permis...)
-        verifierRegles(reservation.getClient(), reservation.getVehicule(),
+        verifierPasDansLePasse(reservation.getDateDebut());
+        verifierRegles(reservation.getClient(), verrouillerVehicule(reservation.getVehicule().getId()),
                 reservation.getDateDebut(), reservation.getDateFin(), id);
 
         reservation.setStatut(StatutReservation.CONFIRMEE);
@@ -122,6 +129,17 @@ public class ReservationService {
     private Vehicule chercherVehicule(Long id) {
         return reservationRepository.findVehicule(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Véhicule introuvable avec l'id " + id));
+    }
+
+    private Vehicule verrouillerVehicule(Long id) {
+        reservationRepository.verrouillerVehicule(id);
+        return chercherVehicule(id);
+    }
+
+    private void verifierPasDansLePasse(LocalDate debut) {
+        if (debut.isBefore(LocalDate.now())) {
+            throw new BusinessException("La date de début ne peut pas être dans le passé");
+        }
     }
 
     private void verifierDates(LocalDate debut, LocalDate fin) {

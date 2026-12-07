@@ -2,6 +2,7 @@ package tn.fst.location_voitures.exception;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -36,6 +37,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         log.warn("Violation d'une contrainte de la base de données", ex);
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
                 "Opération refusée : une contrainte de la base de données n'est pas respectée");
+    }
+
+    @ExceptionHandler(PessimisticLockingFailureException.class)
+    public ProblemDetail handleLock(PessimisticLockingFailureException ex) {
+        log.warn("Conflit de verrouillage", ex);
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
+                "Une autre opération est en cours sur cette ressource, veuillez réessayer");
     }
 
     @Override

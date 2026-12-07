@@ -52,4 +52,10 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
 
     @Query("SELECT v FROM Vehicule v WHERE v.id = :id")
     Optional<Vehicule> findVehicule(@Param("id") Long id);
+
+    // verrouille la ligne du véhicule jusqu'à la fin de la transaction :
+    // deux réservations simultanées du même véhicule passent l'une après l'autre
+    // SQL natif : le "FOR UPDATE OF" généré par Hibernate est refusé par MariaDB (XAMPP)
+    @Query(value = "SELECT id FROM vehicule WHERE id = :id FOR UPDATE", nativeQuery = true)
+    Optional<Long> verrouillerVehicule(@Param("id") Long id);
 }
