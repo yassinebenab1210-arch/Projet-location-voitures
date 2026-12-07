@@ -1,5 +1,6 @@
 package tn.fst.location_voitures.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -10,6 +11,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Getter
@@ -43,9 +46,7 @@ public class Client {
 
     @NotNull
     private LocalDate dateExpirationPermis;
-
-    // À décommenter quand l'entité Reservation existe :
-    // @OneToMany(mappedBy = "client")
-    // @JsonIgnore
-    // private List<Reservation> reservations = new ArrayList<>();
+    @OneToMany(mappedBy = "client")
+    @JsonIgnore
+     private List<Reservation> reservations = new ArrayList<>();
 }

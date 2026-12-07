@@ -1,5 +1,6 @@
 package tn.fst.location_voitures.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -9,6 +10,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import tn.fst.location_voitures.enums.StatutVehicule;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Getter
@@ -45,9 +49,7 @@ public class Vehicule {
     @ManyToOne
     @JoinColumn(name = "categorie_id", nullable = false)
     private Categorie categorie;
-
-    // À décommenter quand l'entité Reservation existe :
-    // @OneToMany(mappedBy = "vehicule")
-    // @JsonIgnore
-    // private List<Reservation> reservations = new ArrayList<>();
+    @OneToMany(mappedBy = "vehicule")
+    @JsonIgnore
+    private List<Reservation> reservations = new ArrayList<>();
 }
