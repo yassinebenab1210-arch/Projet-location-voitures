@@ -1,2 +1,52 @@
-# Projet-location-voitures
-Application de gestion de location de voitures (Spring Boot, MySQL)
+# Projet location de voitures
+
+Application de gestion de location de voitures : API REST **Spring Boot 4** + **MySQL** (XAMPP).
+
+## Prérequis
+- Java 17
+- MySQL / MariaDB (XAMPP), utilisateur `root` sans mot de passe
+- Port 8080 libre (si Oracle XE est installé, arrêter ses services : il utilise aussi le 8080)
+
+## Lancer le projet
+1. Démarrer MySQL dans XAMPP.
+2. Lancer l'application :
+   ```bash
+   ./mvnw spring-boot:run        # Windows : .\mvnw.cmd spring-boot:run
+   ```
+   La base `location_voitures` et les tables sont créées automatiquement (`ddl-auto=update`).
+3. (Facultatif) Données de test : phpMyAdmin > base `location_voitures` > Importer `import_data.sql`.
+4. Swagger : http://localhost:8080/swagger-ui/index.html
+5. Postman : importer `postman/location-voitures.postman_collection.json`.
+
+## Modules et endpoints
+
+| Module | Endpoints |
+|---|---|
+| Catégories | `GET/POST /api/categories`, `GET/PUT/DELETE /api/categories/{id}` |
+| Clients | `GET /api/clients?nom=&cin=`, `POST /api/clients`, `GET/PUT/DELETE /api/clients/{id}` |
+| Véhicules | `GET /api/vehicules?categorieId=&marque=&statut=`, `POST /api/vehicules`, `GET/PUT/DELETE /api/vehicules/{id}` |
+| Réservations | `GET/POST /api/reservations`, `GET/PUT/DELETE /api/reservations/{id}`, `PUT /{id}/confirmer`, `PUT /{id}/annuler`, `GET /client/{id}`, `GET /vehicule/{id}`, `GET /disponibilites?debut=&fin=` |
+| Contrats | `GET /api/contrats?statut=&clientId=`, `POST /api/contrats`, `GET/DELETE /api/contrats/{id}`, `PUT /{id}/retour`, `GET /{id}/paiements`, `GET /{id}/situation` |
+| Paiements | `GET/POST /api/paiements`, `GET/DELETE /api/paiements/{id}` |
+| Statistiques | `GET /api/statistiques/revenus-mensuels`, `/reservations-mensuelles`, `/vehicules-plus-loues`, `/taux-occupation?dateDebut=&dateFin=` |
+
+## Scénario complet
+1. Créer une catégorie, un client, un véhicule.
+2. Créer une réservation (statut `EN_ATTENTE`), puis la confirmer (`CONFIRMEE`).
+3. Créer le contrat : montant = jours × prix par jour de la catégorie, véhicule `LOUE`.
+4. Ajouter un ou plusieurs paiements (somme ≤ montant du contrat).
+5. Retour du véhicule : contrat `TERMINE`, réservation `TERMINEE`, véhicule `DISPONIBLE`, kilométrage mis à jour.
+6. Consulter les statistiques.
+
+## Codes d'erreur
+- `400` : champs invalides ou JSON mal formé
+- `404` : ressource introuvable
+- `409` : règle de gestion non respectée (doublon, chevauchement, permis expiré, paiement trop élevé…)
+
+## Équipe
+| Étudiant | Module |
+|---|---|
+| E1 – Yassine | Clients + Véhicules et catégories |
+| E2 – Mohamed | Réservations et disponibilités |
+| E3 – Yahya | Contrats + Paiements |
+| E4 – Aziz | Statistiques + partie commune |
