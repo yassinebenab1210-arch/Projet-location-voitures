@@ -2,6 +2,7 @@ package tn.fst.location_voitures.entity;
 
 import tn.fst.location_voitures.enums.ModePaiement;
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -35,4 +36,10 @@ public class Paiement {
     @JoinColumn(name = "contrat_id", nullable = false)
     @JsonBackReference
     private Contrat contrat;
+
+    // le contrat est masqué dans le JSON (@JsonBackReference) : on expose seulement son id
+    @JsonProperty("contratId")
+    public Long getContratId() {
+        return contrat != null ? contrat.getId() : null;
+    }
 }
