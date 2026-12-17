@@ -131,12 +131,11 @@ public class ContratService {
         contratRepository.delete(contrat);
     }
 
-    // montant = nombre de jours x prix par jour de la catégorie (minimum 1 jour)
+    // montant = nombre de jours x prix par jour de la catégorie.
+    // Le jour de fin est compté (comme pour le chevauchement et le taux d'occupation) :
+    // du 05 au 09 = 5 jours.
     private BigDecimal calculerMontant(Reservation reservation) {
-        long jours = ChronoUnit.DAYS.between(reservation.getDateDebut(), reservation.getDateFin());
-        if (jours < 1) {
-            jours = 1;
-        }
+        long jours = ChronoUnit.DAYS.between(reservation.getDateDebut(), reservation.getDateFin()) + 1;
         BigDecimal prixParJour = reservation.getVehicule().getCategorie().getPrixParJour();
         return prixParJour.multiply(BigDecimal.valueOf(jours));
     }

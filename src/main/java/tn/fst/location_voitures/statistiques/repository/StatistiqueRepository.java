@@ -11,7 +11,6 @@ import tn.fst.location_voitures.enums.StatutContrat;
 import tn.fst.location_voitures.entity.Reservation;
 import tn.fst.location_voitures.enums.StatutReservation;
 
-import java.util.List;
 
 public interface StatistiqueRepository extends JpaRepository<Reservation, Long> {
 

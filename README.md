@@ -33,7 +33,7 @@ Application de gestion de location de voitures : API REST **Spring Boot 4** + **
 ## Scénario complet
 1. Créer une catégorie, un client, un véhicule.
 2. Créer une réservation (statut `EN_ATTENTE`), puis la confirmer (`CONFIRMEE`).
-3. Créer le contrat : montant = jours × prix par jour de la catégorie, véhicule `LOUE`.
+3. Créer le contrat : montant = nombre de jours (jour de fin compris) × prix par jour de la catégorie, véhicule `LOUE`.
 4. Ajouter un ou plusieurs paiements (somme ≤ montant du contrat).
 5. Retour du véhicule : contrat `TERMINE`, réservation `TERMINEE`, véhicule `DISPONIBLE`, kilométrage mis à jour.
 6. Consulter les statistiques.

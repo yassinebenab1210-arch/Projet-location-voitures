@@ -15,7 +15,6 @@ import java.math.RoundingMode;
 import java.time.temporal.ChronoUnit;
 import tn.fst.location_voitures.exception.BusinessException;
 import java.util.Arrays;
-import tn.fst.location_voitures.enums.StatutReservation;
 import tn.fst.location_voitures.enums.StatutContrat;
 import tn.fst.location_voitures.statistiques.dto.TauxOccupationDTO;
 
