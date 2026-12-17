@@ -12,8 +12,9 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.time.LocalDate;
 import java.math.RoundingMode;
+import java.time.temporal.ChronoUnit;
+import tn.fst.location_voitures.exception.BusinessException;
 import java.util.Arrays;
-import tn.fst.location_voitures.enums.StatutReservation;
 import tn.fst.location_voitures.enums.StatutContrat;
 import tn.fst.location_voitures.statistiques.dto.TauxOccupationDTO;
 
@@ -78,13 +79,15 @@ public class StatistiqueService {
 
         if (dateDebut == null || dateFin == null ||
                 dateFin.isBefore(dateDebut)) {
-            throw new IllegalArgumentException("Période invalide.");
+            // BusinessException : réponse 409 au lieu d'une erreur 500
+            throw new BusinessException("Période invalide : la date de fin doit être après la date de début");
         }
 
         long nombreVehicules =
                 statistiqueRepository.compterNombreVehicules();
 
-        long nombreJours = dateDebut.until(dateFin).getDays() + 1;
+        // ChronoUnit.DAYS donne le nombre total de jours (Period.getDays() ne donne que la partie "jours")
+        long nombreJours = ChronoUnit.DAYS.between(dateDebut, dateFin) + 1;
 
         long capaciteTotale = nombreVehicules * nombreJours;
 
@@ -109,7 +112,7 @@ public class StatistiqueService {
             LocalDate finEffective =
                     finContrat.isAfter(dateFin) ? dateFin : finContrat;
 
-            long jours = debutEffectif.until(finEffective).getDays() + 1;
+            long jours = ChronoUnit.DAYS.between(debutEffectif, finEffective) + 1;
 
             joursLoues += jours;
         }

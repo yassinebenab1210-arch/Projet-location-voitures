@@ -2,6 +2,7 @@ package tn.fst.location_voitures.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tn.fst.location_voitures.entity.Categorie;
 import tn.fst.location_voitures.exception.BusinessException;
 import tn.fst.location_voitures.exception.ResourceNotFoundException;
@@ -24,6 +25,7 @@ public class CategorieService {
                 .orElseThrow(() -> new ResourceNotFoundException("Catégorie introuvable : " + id));
     }
 
+    @Transactional
     public Categorie create(Categorie categorie) {
         if (categorieRepository.existsByLibelleIgnoreCase(categorie.getLibelle())) {
             throw new BusinessException("Cette catégorie existe déjà");
@@ -32,6 +34,7 @@ public class CategorieService {
         return categorieRepository.save(categorie);
     }
 
+    @Transactional
     public Categorie update(Long id, Categorie data) {
         Categorie categorie = findById(id);
         if (categorieRepository.existsByLibelleIgnoreCaseAndIdNot(data.getLibelle(), id)) {
@@ -43,6 +46,7 @@ public class CategorieService {
         return categorieRepository.save(categorie);
     }
 
+    @Transactional
     public void delete(Long id) {
         Categorie categorie = findById(id);
         if (!categorie.getVehicules().isEmpty()) {

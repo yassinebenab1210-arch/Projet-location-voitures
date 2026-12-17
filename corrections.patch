@@ -1,0 +1,90 @@
+diff -ru orig/README.md fixed/README.md
+--- orig/README.md	2026-12-16 22:06:56.929324455 +0000
++++ fixed/README.md	2026-12-16 22:06:56.965893523 +0000
+@@ -33,7 +33,7 @@
+ ## Scénario complet
+ 1. Créer une catégorie, un client, un véhicule.
+ 2. Créer une réservation (statut `EN_ATTENTE`), puis la confirmer (`CONFIRMEE`).
+-3. Créer le contrat : montant = jours × prix par jour de la catégorie, véhicule `LOUE`.
++3. Créer le contrat : montant = nombre de jours (jour de fin compris) × prix par jour de la catégorie, véhicule `LOUE`.
+ 4. Ajouter un ou plusieurs paiements (somme ≤ montant du contrat).
+ 5. Retour du véhicule : contrat `TERMINE`, réservation `TERMINEE`, véhicule `DISPONIBLE`, kilométrage mis à jour.
+ 6. Consulter les statistiques.
+Only in fixed/src/main/java/tn/fst/location_voitures: config
+diff -ru orig/src/main/java/tn/fst/location_voitures/service/CategorieService.java fixed/src/main/java/tn/fst/location_voitures/service/CategorieService.java
+--- orig/src/main/java/tn/fst/location_voitures/service/CategorieService.java	2026-12-16 22:06:56.931732992 +0000
++++ fixed/src/main/java/tn/fst/location_voitures/service/CategorieService.java	2026-12-16 22:06:56.965680688 +0000
+@@ -2,6 +2,7 @@
+ 
+ import lombok.RequiredArgsConstructor;
+ import org.springframework.stereotype.Service;
++import org.springframework.transaction.annotation.Transactional;
+ import tn.fst.location_voitures.entity.Categorie;
+ import tn.fst.location_voitures.exception.BusinessException;
+ import tn.fst.location_voitures.exception.ResourceNotFoundException;
+@@ -24,6 +25,7 @@
+                 .orElseThrow(() -> new ResourceNotFoundException("Catégorie introuvable : " + id));
+     }
+ 
++    @Transactional
+     public Categorie create(Categorie categorie) {
+         if (categorieRepository.existsByLibelleIgnoreCase(categorie.getLibelle())) {
+             throw new BusinessException("Cette catégorie existe déjà");
+@@ -32,6 +34,7 @@
+         return categorieRepository.save(categorie);
+     }
+ 
++    @Transactional
+     public Categorie update(Long id, Categorie data) {
+         Categorie categorie = findById(id);
+         if (categorieRepository.existsByLibelleIgnoreCaseAndIdNot(data.getLibelle(), id)) {
+@@ -43,6 +46,7 @@
+         return categorieRepository.save(categorie);
+     }
+ 
++    @Transactional
+     public void delete(Long id) {
+         Categorie categorie = findById(id);
+         if (!categorie.getVehicules().isEmpty()) {
+diff -ru orig/src/main/java/tn/fst/location_voitures/service/ContratService.java fixed/src/main/java/tn/fst/location_voitures/service/ContratService.java
+--- orig/src/main/java/tn/fst/location_voitures/service/ContratService.java	2026-12-16 22:06:56.931826930 +0000
++++ fixed/src/main/java/tn/fst/location_voitures/service/ContratService.java	2026-12-16 22:06:56.965539895 +0000
+@@ -131,12 +131,11 @@
+         contratRepository.delete(contrat);
+     }
+ 
+-    // montant = nombre de jours x prix par jour de la catégorie (minimum 1 jour)
++    // montant = nombre de jours x prix par jour de la catégorie.
++    // Le jour de fin est compté (comme pour le chevauchement et le taux d'occupation) :
++    // du 05 au 09 = 5 jours.
+     private BigDecimal calculerMontant(Reservation reservation) {
+-        long jours = ChronoUnit.DAYS.between(reservation.getDateDebut(), reservation.getDateFin());
+-        if (jours < 1) {
+-            jours = 1;
+-        }
++        long jours = ChronoUnit.DAYS.between(reservation.getDateDebut(), reservation.getDateFin()) + 1;
+         BigDecimal prixParJour = reservation.getVehicule().getCategorie().getPrixParJour();
+         return prixParJour.multiply(BigDecimal.valueOf(jours));
+     }
+diff -ru orig/src/main/java/tn/fst/location_voitures/statistiques/repository/StatistiqueRepository.java fixed/src/main/java/tn/fst/location_voitures/statistiques/repository/StatistiqueRepository.java
+--- orig/src/main/java/tn/fst/location_voitures/statistiques/repository/StatistiqueRepository.java	2026-12-16 22:06:56.932280832 +0000
++++ fixed/src/main/java/tn/fst/location_voitures/statistiques/repository/StatistiqueRepository.java	2026-12-16 22:06:56.965832845 +0000
+@@ -11,7 +11,6 @@
+ import tn.fst.location_voitures.entity.Reservation;
+ import tn.fst.location_voitures.enums.StatutReservation;
+ 
+-import java.util.List;
+ 
+ public interface StatistiqueRepository extends JpaRepository<Reservation, Long> {
+ 
+diff -ru orig/src/main/java/tn/fst/location_voitures/statistiques/service/StatistiqueService.java fixed/src/main/java/tn/fst/location_voitures/statistiques/service/StatistiqueService.java
+--- orig/src/main/java/tn/fst/location_voitures/statistiques/service/StatistiqueService.java	2026-12-16 22:06:56.932360972 +0000
++++ fixed/src/main/java/tn/fst/location_voitures/statistiques/service/StatistiqueService.java	2026-12-16 22:06:56.965765886 +0000
+@@ -15,7 +15,6 @@
+ import java.time.temporal.ChronoUnit;
+ import tn.fst.location_voitures.exception.BusinessException;
+ import java.util.Arrays;
+-import tn.fst.location_voitures.enums.StatutReservation;
+ import tn.fst.location_voitures.enums.StatutContrat;
+ import tn.fst.location_voitures.statistiques.dto.TauxOccupationDTO;
+ 
