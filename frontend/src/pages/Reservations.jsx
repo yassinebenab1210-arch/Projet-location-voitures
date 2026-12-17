@@ -15,6 +15,7 @@ export default function Reservations() {
   const [open, setOpen] = useState(false)
   const [q, setQ] = useState('')
   const [filter, setFilter] = useState('TOUS')
+  const [disponibles, setDisponibles] = useState(null)   // véhicules libres sur la période choisie
 
   const load = () => api.get('/reservations').then(setRows).catch((e) => toast(e.message, 'error'))
   useEffect(() => {
@@ -24,6 +25,22 @@ export default function Reservations() {
   }, [])
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
+
+  // dès que les deux dates sont choisies, on demande au backend les véhicules libres
+  useEffect(() => {
+    if (!form.dateDebut || !form.dateFin || form.dateFin <= form.dateDebut) { setDisponibles(null); return }
+    api.get(`/reservations/disponibilites?debut=${form.dateDebut}&fin=${form.dateFin}`)
+      .then((l) => {
+        setDisponibles(l)
+        if (form.vehiculeId && !l.some((v) => v.id === +form.vehiculeId)) setForm((f) => ({ ...f, vehiculeId: '' }))
+      })
+      .catch(() => setDisponibles(null))
+  }, [form.dateDebut, form.dateFin])
+
+  const today = new Date().toLocaleDateString('en-CA')   // AAAA-MM-JJ en heure locale
+  const lendemain = (d) => { const x = new Date(d); x.setDate(x.getDate() + 1); return x.toISOString().slice(0, 10) }
+  const choixVehicules = disponibles ?? vehicules.filter((v) => v.statut !== 'EN_MAINTENANCE')
+
   const count = (s) => rows.filter((r) => r.statut === s).length
 
   const action = async (r, verb, msg) => {
@@ -97,16 +114,16 @@ export default function Reservations() {
               {clients.map((c) => <option key={c.id} value={c.id}>{c.prenom} {c.nom} — {c.cin}</option>)}
             </select>
           </Field>
+          <Field label="Date de début"><input type="date" min={today} value={form.dateDebut} onChange={set('dateDebut')} required /></Field>
+          <Field label="Date de fin"><input type="date" value={form.dateFin} min={form.dateDebut ? lendemain(form.dateDebut) : today} onChange={set('dateFin')} required /></Field>
           <Field label="Véhicule">
             <select value={form.vehiculeId} onChange={set('vehiculeId')} required>
-              <option value="">Choisir un véhicule…</option>
-              {vehicules.filter((v) => v.statut === 'DISPONIBLE').map((v) => (
+              <option value="">{disponibles ? `${disponibles.length} véhicule(s) libre(s) sur la période…` : 'Choisir un véhicule…'}</option>
+              {choixVehicules.map((v) => (
                 <option key={v.id} value={v.id}>{v.marque} {v.modele} — {v.immatriculation}</option>
               ))}
             </select>
           </Field>
-          <Field label="Date de début"><input type="date" value={form.dateDebut} onChange={set('dateDebut')} required /></Field>
-          <Field label="Date de fin"><input type="date" value={form.dateFin} min={form.dateDebut} onChange={set('dateFin')} required /></Field>
           {estimation > 0 && (
             <div className="estimate">
               <span>{nbJours} jours × {money(vehicule.categorie.prixParJour)}</span>

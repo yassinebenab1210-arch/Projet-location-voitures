@@ -55,6 +55,9 @@ export default function Contrats() {
     } catch (e) { toast(e.message, 'error') }
   }
 
+  // réservations confirmées qui n'ont pas encore de contrat
+  const sansContrat = reservations.filter((r) => !rows.some((c) => c.reservation?.id === r.id))
+
   const totalCA = rows.reduce((s, c) => s + Number(c.montantTotal ?? 0), 0)
   const totalPaye = rows.reduce((s, c) => s + paye(c), 0)
 
@@ -113,12 +116,12 @@ export default function Contrats() {
           <Field label="Réservation confirmée">
             <select value={reservationId} onChange={(e) => setReservationId(e.target.value)} required>
               <option value="">Choisir…</option>
-              {reservations.map((r) => (
+              {sansContrat.map((r) => (
                 <option key={r.id} value={r.id}>#{r.id} · {r.client?.prenom} {r.client?.nom} · {r.vehicule?.marque} {r.vehicule?.modele} ({date(r.dateDebut)} → {date(r.dateFin)})</option>
               ))}
             </select>
           </Field>
-          {reservations.length === 0 && <p className="muted full">Aucune réservation confirmée sans contrat.</p>}
+          {sansContrat.length === 0 && <p className="muted full">Aucune réservation confirmée sans contrat.</p>}
           <div className="form-actions">
             <button type="button" className="btn" onClick={() => setNewOpen(false)}>Annuler</button>
             <button className="btn primary">Créer le contrat</button>

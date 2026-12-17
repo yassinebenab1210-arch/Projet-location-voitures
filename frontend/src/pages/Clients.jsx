@@ -73,8 +73,8 @@ export default function Clients() {
           <Field label="CIN"><input value={form.cin} onChange={set('cin')} maxLength={8} required /></Field>
           <Field label="Téléphone"><input value={form.telephone} onChange={set('telephone')} /></Field>
           <Field label="Email"><input type="email" value={form.email} onChange={set('email')} /></Field>
-          <Field label="N° permis"><input value={form.numPermis} onChange={set('numPermis')} /></Field>
-          <Field label="Expiration du permis"><input type="date" value={form.dateExpirationPermis} onChange={set('dateExpirationPermis')} /></Field>
+          <Field label="N° permis"><input value={form.numPermis} onChange={set('numPermis')} required /></Field>
+          <Field label="Expiration du permis"><input type="date" value={form.dateExpirationPermis} onChange={set('dateExpirationPermis')} required /></Field>
           <div className="form-actions">
             <button type="button" className="btn" onClick={() => setOpen(false)}>Annuler</button>
             <button className="btn primary">Enregistrer</button>
