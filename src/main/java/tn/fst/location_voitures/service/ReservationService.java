@@ -84,6 +84,10 @@ public class ReservationService {
         reservation.setVehicule(vehicule);
         reservation.setDateDebut(request.getDateDebut());
         reservation.setDateFin(request.getDateFin());
+        // une réservation confirmée puis modifiée doit être confirmée à nouveau
+        if (reservation.getStatut() == StatutReservation.CONFIRMEE) {
+            reservation.setStatut(StatutReservation.EN_ATTENTE);
+        }
         return reservationRepository.save(reservation);
     }
 
