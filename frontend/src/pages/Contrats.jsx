@@ -31,6 +31,8 @@ export default function Contrats() {
     } catch (e) { toast(e.message, 'error') }
   }
 
+  const closePaiements = () => { setSelected(null); setSituation(null) }
+
   const creer = async (e) => {
     e.preventDefault()
     try {
@@ -145,8 +147,8 @@ export default function Contrats() {
       </Modal>
 
       {/* Paiements */}
-      <Modal open={!!selected && !!situation} title={`Paiements · contrat #${selected?.id}`} onClose={() => setSelected(null)}>
-        {situation && (
+      <Modal open={!!selected && !!situation} title={`Paiements · contrat #${selected?.id}`} onClose={closePaiements}>
+        {selected && situation && (
           <>
             <div className="summary">
               <div><span>Total</span><b>{money(situation.montantTotal)}</b></div>
