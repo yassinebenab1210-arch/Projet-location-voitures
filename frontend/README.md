@@ -10,4 +10,4 @@ npm install
 npm run dev      # http://localhost:5173
 ```
 
-Le backend Spring doit tourner sur http://localhost:8080 (URL modifiable dans `src/api.js`).
+Le backend Spring doit tourner sur http://localhost:8082 (URL modifiable dans `src/api.js`).
