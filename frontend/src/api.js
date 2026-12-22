@@ -1,4 +1,4 @@
-const BASE = 'http://localhost:8080/api'
+const BASE = 'http://localhost:8082/api'
 const TOKEN_KEY = 'rentcar_token'
 
 export const tokenStore = {
