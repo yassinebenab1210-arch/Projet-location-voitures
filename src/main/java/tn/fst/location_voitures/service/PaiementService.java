@@ -1,5 +1,6 @@
 package tn.fst.location_voitures.service;
 
+import tn.fst.location_voitures.enums.StatutContrat;
 import tn.fst.location_voitures.dto.PaiementRequest;
 import tn.fst.location_voitures.dto.SituationPaiementResponse;
 import tn.fst.location_voitures.entity.Contrat;
@@ -67,6 +68,9 @@ public class PaiementService {
     @Transactional
     public void supprimer(Long id) {
         Paiement paiement = findById(id);
+        if (paiement.getContrat().getStatut() == StatutContrat.TERMINE) {
+            throw new BusinessException("Impossible de supprimer un paiement d'un contrat terminé");
+        }
         paiement.getContrat().getPaiements().remove(paiement);
         paiementRepository.delete(paiement);
     }
