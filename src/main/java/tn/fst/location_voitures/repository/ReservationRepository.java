@@ -22,7 +22,8 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     @Query("""
             SELECT COUNT(r) > 0 FROM Reservation r
             WHERE r.vehicule.id = :vehiculeId
-              AND r.statut <> tn.fst.location_voitures.enums.StatutReservation.ANNULEE
+              AND r.statut NOT IN (tn.fst.location_voitures.enums.StatutReservation.ANNULEE,
+                  tn.fst.location_voitures.enums.StatutReservation.TERMINEE)
               AND r.dateDebut <= :fin
               AND r.dateFin >= :debut
               AND (:reservationExclue IS NULL OR r.id <> :reservationExclue)
@@ -38,7 +39,8 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
               AND NOT EXISTS (
                   SELECT r.id FROM Reservation r
                   WHERE r.vehicule = v
-                    AND r.statut <> tn.fst.location_voitures.enums.StatutReservation.ANNULEE
+                    AND r.statut NOT IN (tn.fst.location_voitures.enums.StatutReservation.ANNULEE,
+                  tn.fst.location_voitures.enums.StatutReservation.TERMINEE)
                     AND r.dateDebut <= :fin
                     AND r.dateFin >= :debut)
             """)

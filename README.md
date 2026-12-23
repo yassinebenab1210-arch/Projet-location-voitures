@@ -5,7 +5,7 @@ Application de gestion de location de voitures : API REST **Spring Boot 4** + **
 ## Prérequis
 - Java 17
 - MySQL / MariaDB (XAMPP), utilisateur `root` sans mot de passe
-- Port 8080 libre (si Oracle XE est installé, arrêter ses services : il utilise aussi le 8080)
+- Port 8082 libre
 
 ## Lancer le projet
 1. Démarrer MySQL dans XAMPP.
@@ -15,7 +15,7 @@ Application de gestion de location de voitures : API REST **Spring Boot 4** + **
    ```
    La base `location_voitures` et les tables sont créées automatiquement (`ddl-auto=update`).
 3. (Facultatif) Données de test : phpMyAdmin > base `location_voitures` > Importer `import_data.sql`.
-4. Swagger : http://localhost:8080/swagger-ui/index.html — appeler `POST /api/auth/login`, puis bouton **Authorize** et coller le `token`.
+4. Swagger : http://localhost:8082/swagger-ui/index.html — appeler `POST /api/auth/login`, puis bouton **Authorize** et coller le `token`.
 5. Postman : importer `postman/location-voitures.postman_collection.json`, puis lancer **0. Authentification > Login admin** (le jeton est enregistré pour toutes les autres requêtes).
 6. Frontend React : voir `frontend/README.md` (`npm install` puis `npm run dev`, http://localhost:5173).
 
