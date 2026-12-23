@@ -6,11 +6,12 @@ import org.springframework.transaction.annotation.Transactional;
 import tn.fst.location_voitures.dto.VehiculeRequest;
 import tn.fst.location_voitures.entity.Categorie;
 import tn.fst.location_voitures.entity.Vehicule;
+import tn.fst.location_voitures.enums.StatutReservation;
 import tn.fst.location_voitures.enums.StatutVehicule;
 import tn.fst.location_voitures.exception.BusinessException;
 import tn.fst.location_voitures.exception.ResourceNotFoundException;
 import tn.fst.location_voitures.repository.VehiculeRepository;
-
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -61,6 +62,14 @@ public class VehiculeService {
         if (request.getStatut() != null && request.getStatut() != vehicule.getStatut()) {
             if (request.getStatut() == StatutVehicule.LOUE || vehicule.getStatut() == StatutVehicule.LOUE) {
                 throw new BusinessException("Le statut LOUE est géré par les contrats (création et retour)");
+            }
+            if (request.getStatut() == StatutVehicule.EN_MAINTENANCE) {
+                boolean reservationAVenir = vehicule.getReservations().stream().anyMatch(r ->
+                        (r.getStatut() == StatutReservation.EN_ATTENTE || r.getStatut() == StatutReservation.CONFIRMEE)
+                                && !r.getDateFin().isBefore(LocalDate.now()));
+                if (reservationAVenir) {
+                    throw new BusinessException("Ce véhicule a des réservations à venir : annulez-les ou modifiez-les avant la mise en maintenance");
+                }
             }
             vehicule.setStatut(request.getStatut());
         }

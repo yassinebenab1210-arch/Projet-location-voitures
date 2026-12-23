@@ -3,6 +3,7 @@ package tn.fst.location_voitures.service;
 import tn.fst.location_voitures.dto.ContratRequest;
 import tn.fst.location_voitures.dto.RetourRequest;
 import tn.fst.location_voitures.entity.Contrat;
+import tn.fst.location_voitures.entity.Paiement;
 import tn.fst.location_voitures.entity.Reservation;
 import tn.fst.location_voitures.entity.Vehicule;
 import tn.fst.location_voitures.enums.StatutContrat;
@@ -17,7 +18,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
-
+import java.time.LocalDate;
 import java.math.BigDecimal;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -59,6 +60,13 @@ public class ContratService {
 
         if (reservation.getStatut() != StatutReservation.CONFIRMEE) {
             throw new BusinessException("Un contrat ne peut être créé qu'à partir d'une réservation confirmée");
+        }
+        LocalDate aujourdhui = LocalDate.now();
+        if (aujourdhui.isBefore(reservation.getDateDebut())) {
+            throw new BusinessException("Le contrat ne peut être créé qu'à partir de la date de début de la réservation");
+        }
+        if (aujourdhui.isAfter(reservation.getDateFin())) {
+            throw new BusinessException("La période de cette réservation est terminée");
         }
         if (contratRepository.existsByReservationId(reservation.getId())) {
             throw new BusinessException("Un contrat existe déjà pour cette réservation");
@@ -105,7 +113,12 @@ public class ContratService {
                     + ") est inférieur au kilométrage de départ ("
                     + contrat.getKilometrageDepart() + ")");
         }
-
+        BigDecimal paye = contrat.getPaiements().stream()
+                .map(Paiement::getMontant).reduce(BigDecimal.ZERO, BigDecimal::add);
+        if (paye.compareTo(contrat.getMontantTotal()) < 0) {
+            throw new BusinessException("Le contrat n'est pas soldé : reste "
+                    + contrat.getMontantTotal().subtract(paye) + " DT");
+        }
         contrat.setKilometrageRetour(request.getKilometrageRetour());
         contrat.setStatut(StatutContrat.TERMINE);
         contrat.getReservation().setStatut(StatutReservation.TERMINEE);
