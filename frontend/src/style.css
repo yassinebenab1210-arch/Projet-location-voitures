@@ -284,3 +284,50 @@ input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px 
 .btn.ghost:hover { color: var(--red); background: #fef2f2; }
 .result-count { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
 @media (max-width: 900px) { .filters { grid-template-columns: 1fr; } }
+
+/* Correction de la modal Nouvelle réservation */
+.modal {
+  box-sizing: border-box;
+  width: min(100%, 560px);
+}
+
+.form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.form-grid > * {
+  min-width: 0;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.form-actions {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.overlay {
+  overflow-y: auto;
+}
+
+/* Petits écrans */
+@media (max-width: 600px) {
+  .overlay {
+    padding: 12px;
+  }
+
+  .modal {
+    padding: 18px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
